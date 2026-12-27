@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aflora — protótipo para testes</title>
+<meta name="claude:search" content="Protótipo clicável de um app de acompanhamento psicológico por chat. Dá para criar conta, entrar, recuperar senha, responder uma triagem e navegar por início, chat, agenda e perfil. Os dados são fictícios e nada é salvo.">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FAF5EF;--card:#fff;--ink:#2E2A24;--mute:#6b645b;--brand:#B5582F;--on:#fff;--soft:#EDE4D9;--mine:#F2C4AE;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1C1A16;--card:#23211D;--ink:#F5F0E8;--mute:#B5ADA1;--brand:#E58A61;--on:#1C1A16;--soft:#3A362F;--mine:#5A3526}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1C1A16;--card:#23211D;--ink:#F5F0E8;--mute:#B5ADA1;--brand:#E58A61;--on:#1C1A16;--soft:#3A362F;--mine:#5A3526}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Poppins,system-ui,sans-serif}
+.app{max-width:26rem;height:100%;margin:auto;display:flex;flex-direction:column}
+main{flex:1;overflow:auto;padding:1.25rem;display:flex;flex-direction:column;gap:.75rem}
+h1{font:600 1.7rem/1.2 Lora,Georgia,serif;margin:0}
+p{margin:0;color:var(--mute)}
+input,button{font:inherit;border-radius:.8rem;border:1px solid var(--soft);padding:.8rem 1rem}
+input{background:var(--card);color:var(--ink);width:100%}
+button{border-radius:.6rem;cursor:pointer;background:var(--brand);color:var(--on);border:0;font-weight:600}
+button.alt{background:var(--soft);color:var(--ink)}
+.box{background:var(--card);border-radius:1rem;padding:1rem}
+.msg{padding:.6rem .9rem;border-radius:1rem;max-width:85%;background:var(--card)}
+.me{align-self:flex-end;background:var(--mine)}
+nav{display:flex;background:var(--card);padding:.4rem}
+nav button{flex:1;background:none;color:var(--mute);padding:.6rem 0}
+nav button.on{background:var(--soft);color:var(--ink)}
+.logo{width:2.8rem;height:2.8rem;margin:1rem auto 0;position:relative}
+.logo::before,.logo::after{content:"";position:absolute;width:45%;height:45%}
+.logo::before{left:0;top:0;background:#E98A62;border-radius:50% 50% 50% 0}
+.logo::after{right:0;bottom:0;background:var(--ink);border-radius:50% 0 50% 50%}
+.c{text-align:center}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chips button{border-radius:2rem}
+textarea{font:inherit;width:100%;min-height:5rem;border-radius:.8rem;border:1px solid var(--soft);background:var(--card);color:var(--ink);padding:.8rem}
+.item{background:var(--card);color:var(--ink);text-align:left}
+.av{width:5rem;height:5rem;border-radius:50%;background:var(--mine);display:grid;place-items:center;margin:auto;font-weight:600}
+.bar{position:sticky;bottom:-1.25rem;margin:auto -1.25rem -1.25rem;padding:.6rem .8rem;display:flex;gap:.5rem;background:var(--bg)}
+.bar input{border-radius:2rem}
+.bar button{width:3rem;height:3rem;flex:none;padding:0;border-radius:50%;font-size:1.2rem;transition:transform .15s,opacity .15s}
+.bar button:disabled{opacity:.4;transform:scale(.85);cursor:default}
+.msg{align-self:flex-start;overflow-wrap:anywhere}
+.msg small{display:block;text-align:right;color:var(--mute);font-size:.7rem}
+.new{animation:pop .2s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(.5rem)}}
+@media (prefers-reduced-motion:reduce){.new{animation:none}}
+.item small{display:block;color:var(--mute);font-weight:400}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;text-align:center}
+.cal button{padding:.45rem 0;background:none;color:var(--ink)}
+.cal button.dot{background:var(--mine)}
+.cal button.sel{background:var(--brand);color:var(--on)}
+.form{display:flex;flex-direction:column;gap:.6rem}
+button.link{background:none;color:var(--brand);padding:.3rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}
+nav[hidden]{display:none}
+.item.wa{display:flex;gap:.75rem;align-items:center;border-radius:0;background:none;border-bottom:1px solid var(--soft);padding:.7rem 0}
+.ini{width:2.8rem;height:2.8rem;flex:none;border-radius:50%;background:var(--mine);display:grid;place-items:center}
+.mid{flex:1;min-width:0}
+.mid small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hora{text-align:right;font-size:.75rem;color:var(--mute)}
+.badge{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--brand)}
+</style>
+</head>
+<body>
+<div class="app"><main id="m"></main><nav id="n" hidden></nav></div>
+<script>
+const raiz=document.documentElement;
+const escuro=()=>raiz.dataset.theme?raiz.dataset.theme=='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+try{const v=localStorage.getItem('tema');if(v)raiz.dataset.theme=v}catch(e){}
+const textoTema=()=>'Aparência: '+(escuro()?'fundo preto':'fundo branco')+' (trocar)';
+function trocarTema(b){raiz.dataset.theme=escuro()?'light':'dark';try{localStorage.setItem('tema',raiz.dataset.theme)}catch(e){}b.textContent=textoTema()}
+
+const m=document.getElementById('m'),n=document.getElementById('n');
+let tipoAcesso='p',step=0,msgs=[],mood='';
+const qs=['Olá! Antes de começar: o que fez você procurar a Aflora?','Há quanto tempo você se sente assim?','Você já fez acompanhamento psicológico?'];
+const input=(t,type='text')=>`<input type="${type}" placeholder="${t}" aria-label="${t}">`;
+const btn=(t,go,c='')=>`<button class="${c}" onclick="${go}">${t}</button>`;
+const screens={
+entrar:()=>`<div class="logo"></div><h1 class="c">Aflora</h1><p class="c">Acolhimento psicológico por mensagens</p><div class="chips" style="justify-content:center">${btn('Paciente',"tipoAcesso='p';go('entrar')",tipoAcesso=='p'?'':'alt')}${btn('Psicólogo',"tipoAcesso='t';go('entrar')",tipoAcesso=='t'?'':'alt')}</div><div class="box form"><h1>Entrar</h1><p>Acesse sua conta para continuar</p><label>E-mail</label>${input('seu@email.com','email')}<label>Senha</label>${input('Sua senha','password')}${btn('Entrar',"go(tipoAcesso=='t'?'tlista':'chat')")}${btn('Esqueci minha senha',"go('senha')",'link')}${tipoAcesso=='p'?btn('Não tem conta? Cadastre-se',"go('criar')",'link'):''}</div><p class="c">Protótipo: use apenas dados fictícios.</p>`,
+criar:()=>`<h1>Criar conta</h1>${input('Nome')}${input('E-mail','email')}${input('Senha','password')}${btn('Criar conta',"go('chat')")}${btn('Voltar',"go('entrar')",'alt')}`,
+senha:()=>`<h1>Recuperar senha</h1>${input('E-mail','email')}${btn('Enviar link',"this.textContent='Link enviado (simulado)'")}${btn('Voltar',"go('entrar')",'alt')}`,
+chat:()=>{if(!msgs.length)msgs=[[0,qs[0]]];return `<h1 class="c">Quem te acompanha</h1><p class="c">Triagem inicial</p><div id="list" style="display:contents"></div><div class="bar"><input id="t" placeholder="Escreva sua mensagem" aria-label="Mensagem" autocomplete="off" oninput="document.getElementById('s').disabled=!this.value.trim()" onkeydown="if(event.key=='Enter'&&!event.isComposing)send()"><button id="s" aria-label="Enviar" onclick="send()" disabled>➤</button></div>`},
+humor:()=>`<h1>Humor</h1><div class="box form"><p>Como você está se sentindo hoje?</p><div class="chips">${['Calmo','Bem','Ansioso','Triste','Cansado'].map(x=>btn(x,`mood='${x}';go('humor')`,mood==x?'':'alt')).join('')}</div><label for="nota">Quer contar um pouco mais? (opcional)</label><textarea id="nota" placeholder="Escreva uma nota sobre o seu dia"></textarea>${btn('Salvar humor de hoje',"this.textContent=mood?'Humor salvo (simulado)':'Escolha um humor primeiro'")}</div>`,
+perfil:()=>`<h1>Perfil</h1><div class="av">AS</div><p class="c">Ana Souza (fictícia)<br>Paciente<br>ana@exemplo.com</p>${['Assinatura e pagamento','Alterar senha','Notificações','Privacidade e sigilo'].map(x=>btn(x,"this.textContent='Em uma próxima etapa'",'item')).join('')}${btn(textoTema(),'trocarTema(this)','item')}${btn('Sair da conta',"go('entrar')",'link')}`};
+
+// acesso do terapeuta (dados fictícios; dia = dia de dezembro)
+const pac=[
+{n:'Bruno L.',d:26,h:'08:10',t:'Não consegui dormir de novo.',w:1,dias:[21,26]},
+{n:'Carla M.',d:26,h:'19:45',t:'Fiz o exercício que combinamos.',w:1,dias:[18,23,26]},
+{n:'Diego R.',d:27,h:'07:30',t:'Posso contar uma coisa?',w:1,dias:[23,27]},
+{n:'Elisa P.',d:23,h:'14:00',t:'Obrigada, até mais.',w:0,dias:[18,21,23]}];
+let sel=0,dia=27;
+const ord=()=>pac.map((x,i)=>i).sort((a,b)=>pac[b].w-pac[a].w||pac[a].d-pac[b].d||pac[a].h.localeCompare(pac[b].h));
+const linha=i=>{const x=pac[i];return btn(`<span class="ini">${x.n[0]}</span><span class="mid">${x.n}<small class="prev"></small></span><span class="hora">${x.d}/12<br>${x.h}<br>${x.w?'<span class="badge" role="img" aria-label="aguardando resposta"></span>':'✓'}</span>`,`sel=${i};go('tchat')`,'item wa')};
+const previas=ids=>document.querySelectorAll('.prev').forEach((e,k)=>e.textContent=pac[ids[k]].t);
+Object.assign(screens,{
+tlista:()=>`<h1>Conversas</h1><p>Quem espera há mais tempo aparece primeiro.</p>${ord().map(linha).join('')}`,
+tchat:()=>{const x=pac[sel];return `${btn('‹ Voltar',"go('tlista')",'link')}<h1 class="c">${x.n}</h1><div class="msg" id="rec"></div><div id="resp" style="display:contents"></div><div class="bar"><input id="r" placeholder="Escreva sua resposta" aria-label="Resposta" onkeydown="if(event.key=='Enter'&&!event.isComposing)responder()"><button aria-label="Enviar" onclick="responder()">➤</button></div>`},
+tagenda:()=>{const com=d=>pac.map((x,i)=>i).filter(i=>pac[i].dias.includes(d));
+let g=['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')+'<span></span><span></span>';
+for(let d=1;d<=31;d++)g+=btn(d,`dia=${d};go('tagenda')`,d==dia?'sel':com(d).length?'dot':'');
+return `<h1>Agenda</h1><div class="box"><p>Dezembro de 2026</p><div class="cal">${g}</div></div><p>Interações em ${dia}/12</p>${com(dia).map(linha).join('')||'<p>Nenhuma interação neste dia.</p>'}`},
+tperfil:()=>`<h1>Perfil</h1><div class="av">PS</div><p class="c">Paula Silva (fictícia)<br>Psicóloga · CRP 00/00000</p>${btn('Recebimentos',"go('receb')",'item')}${['Alterar senha','Notificações','Privacidade e sigilo'].map(x=>btn(x,"this.textContent='Em uma próxima etapa'",'item')).join('')}${btn(textoTema(),'trocarTema(this)','item')}${btn('Sair da conta',"go('entrar')",'link')}`,
+receb:()=>`${btn('‹ Voltar',"go('tperfil')",'link')}<h1>Recebimentos</h1><p>Valor de exemplo: R$ 100 por paciente.</p>${pac.map(x=>`<div class="box">${x.n} · R$ 100</div>`).join('')}<div class="box"><b>Total: R$ ${pac.length*100}</b></div>`
+});
+function responder(){
+ const r=document.getElementById('r'),v=r.value.trim();if(!v)return;
+ const d=document.createElement('div');d.className='msg me new';d.textContent=v;document.getElementById('resp').appendChild(d);
+ (pac[sel].r=pac[sel].r||[]).push(v);pac[sel].w=0;r.value='';m.scrollTop=m.scrollHeight;
+}
+function go(s){
+ m.innerHTML=screens[s]();
+ const t=['tlista','tchat','tagenda','tperfil','receb'].includes(s);
+ const tabs=t?['tlista','tagenda','tperfil']:['chat','humor','perfil'];
+ const nomes=t?['Conversas','Agenda','Perfil']:['Conversas','Humor','Perfil'];
+ const atual={tchat:'tlista',receb:'tperfil'}[s]||s;
+ n.hidden=!tabs.includes(atual);
+ n.innerHTML=tabs.map((x,i)=>btn(nomes[i],`go('${x}')`,x==atual?'on':'')).join('');
+ if(s=='tlista')previas(ord());
+ if(s=='tagenda')previas(pac.map((x,i)=>i).filter(i=>pac[i].dias.includes(dia)));
+ if(s=='tchat'){document.getElementById('rec').textContent=pac[sel].t;(pac[sel].r||[]).forEach(v=>{const d=document.createElement('div');d.className='msg me';d.textContent=v;document.getElementById('resp').appendChild(d)})}
+ if(s=='chat')draw();
+}
+function draw(){
+ const l=document.getElementById('list');l.textContent='';
+ msgs.forEach(x=>{const [me,t]=x;x[2]=x[2]||new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;const h=document.createElement('small');h.textContent=x[2]+(me?' ✓':'');d.appendChild(h);if(!x[3]){d.classList.add('new');x[3]=1}l.appendChild(d)});
+}
+function send(){
+ const t=document.getElementById('t'),v=t.value.trim();if(!v)return;
+ msgs.push([1,v]);step++;
+ if(step<=qs.length)msgs.push([0,qs[step]||'Obrigado! Vamos encaminhar você a um psicólogo.']);
+ t.value='';document.getElementById('s').disabled=true;draw();m.scrollTop=m.scrollHeight;t.focus();
+}
+go('entrar');
+</script>
+</body>
+</html>
